@@ -134,6 +134,9 @@ const es = {
   onboardingText: 'Toca un país del mapa y elige «Marcar país» o «Ciudades» para marcar lugares concretos.',
   colorPreview: 'Vista previa',
   resetColors: 'Restaurar colores',
+  backupReminder: 'Tus marcas solo están guardadas en este navegador. Exporta una copia por si borras los datos o cambias de dispositivo.',
+  backupNow: 'Exportar copia',
+  backupLater: 'Más tarde',
 } satisfies Record<string, string>
 
 // The key set comes from the Spanish table; `en` must define exactly the same keys.
@@ -254,6 +257,9 @@ const en: Record<MessageKey, string> = {
   onboardingText: 'Tap a country on the map and choose “Mark country” or “Cities” to mark specific places.',
   colorPreview: 'Preview',
   resetColors: 'Reset colors',
+  backupReminder: 'Your marks are only saved in this browser. Export a copy in case you clear your data or switch devices.',
+  backupNow: 'Export a copy',
+  backupLater: 'Later',
 }
 
 export const messages: Record<Lang, Record<MessageKey, string>> = { es, en }

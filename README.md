@@ -80,7 +80,9 @@ que-conozco/
 
 ### Datos y persistencia (`store.ts`)
 - Estado global con `zustand/persist` (clave `que-conozco-v1`).
-- Exportar/importar JSON implementado pero oculto (flag `SHOW_IMPORT_EXPORT` en `App.tsx`).
+- Exportar/importar JSON validado desde el menú (`lib/backup.ts`).
+- Protección de datos (`lib/protect.ts`): al tener la primera marca se pide almacenamiento persistente al navegador (`navigator.storage.persist()`), y un aviso recuerda exportar una copia (a los 14 días de la primera marca, luego 30 días tras cada exportación; «Más tarde» lo pospone 7 días).
+- Al abrir, las marcas guardadas con ids de un dataset anterior se remapean con `migration.json` (`lib/appStatus.ts`).
 
 ## Fuentes de datos
 
