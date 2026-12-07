@@ -39,3 +39,17 @@ body {
   content-visibility: auto;
   contain-intrinsic-size: auto 600px;
 }
+
+/* Country list rows (~250, mostly below the fold): skip their layout and paint until they
+   scroll near the viewport. The placeholder size is a rendered row minus its padding and
+   border (62px, or 70px on touch screens), so the page height stays stable. */
+.cv-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 36px;
+}
+
+@media (pointer: coarse) {
+  .cv-row {
+    contain-intrinsic-size: auto 44px;
+  }
+}

@@ -70,7 +70,7 @@ export default function CountryList({ visited, wishlist, colors, onToggle, onTog
             {group.list.map(({ meta, stat, wish }) => (
               <div
                 key={meta.cca2}
-                className="flex items-center gap-3 rounded-xl border border-slate-100 bg-white p-3 shadow-sm transition hover:border-teal-200 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-teal-800"
+                className="cv-row flex items-center gap-3 rounded-xl border border-slate-100 bg-white p-3 shadow-sm transition hover:border-teal-200 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-teal-800"
               >
                 <button
                   onClick={() => onToggle(meta.cca2)}
