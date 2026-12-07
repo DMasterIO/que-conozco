@@ -1,5 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
-import WorldMap from './components/WorldMap'
+import { Fragment, Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import CountryList from './components/CountryList'
 import CountryCard from './components/CountryCard'
 import Modal from './components/Modal'
@@ -10,9 +9,13 @@ import { useI18n } from './lib/i18n-context'
 import { applyTheme } from './lib/theme'
 import { parseBackup, serializeBackup } from './lib/backup'
 import { bootData, useAppStatus } from './lib/appStatus'
+import { afterPaint } from './lib/afterPaint'
 import type { MessageKey } from './lib/translations'
 import type { Theme } from './types'
 
+// The map (d3-geo plus the world atlas) is the largest part of the bundle. It loads in its own
+// chunk right after the first paint, so the header and text render without waiting for it.
+const WorldMap = lazy(() => afterPaint().then(() => import('./components/WorldMap')))
 const StatsPanel = lazy(() => import('./components/StatsPanel'))
 const ColorConfig = lazy(() => import('./components/ColorConfig'))
 const ShareModal = lazy(() => import('./components/ShareModal'))
@@ -21,14 +24,7 @@ const AboutModal = lazy(() => import('./components/AboutModal'))
 
 type ModalKind = 'stats' | 'colors' | 'share' | 'about' | null
 
-// Country data loads in the background; remounting once it is ready makes every derived stat
-// (cached per marks) recompute against the loaded index.
 export default function App() {
-  const data = useAppStatus((s) => s.data)
-  return <AppContent key={data === 'ready' ? 'ready' : 'boot'} />
-}
-
-function AppContent() {
   const visitedArr = useStore((s) => s.visited)
   const wishArr = useStore((s) => s.wishlist)
   const colors = useStore((s) => s.colors)
@@ -65,8 +61,18 @@ function AppContent() {
     return () => mq.removeEventListener('change', onChange)
   }, [theme])
 
-  const visited = useMemo(() => new Set(visitedArr), [visitedArr])
-  const wishlist = useMemo(() => new Set(wishArr), [wishArr])
+  // Country data loads in the background. Stats are cached per Set instance, so building new Sets
+  // once the index is ready makes every derived stat recompute against it. (Remounting the whole
+  // app instead threw away and rebuilt the map and the ~250 list rows, a long main-thread task.)
+  const dataReady = dataStatus === 'ready'
+  const visited = useMemo(() => {
+    void dataReady
+    return new Set(visitedArr)
+  }, [visitedArr, dataReady])
+  const wishlist = useMemo(() => {
+    void dataReady
+    return new Set(wishArr)
+  }, [wishArr, dataReady])
   const world = useMemo(() => worldStat(visited), [visited])
   const continents = useMemo(() => continentStats(visited), [visited])
 
@@ -186,11 +192,6 @@ function AppContent() {
         >
           {t('skipToList')}
         </a>
-        {dataStatus === 'loading' && (
-          <div role="status" className="mb-4 rounded-xl bg-slate-100 px-4 py-2 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-            {t('loadingData')}
-          </div>
-        )}
         {dataStatus === 'error' && (
           <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-rose-50 px-4 py-2 text-sm text-rose-800 dark:bg-rose-950 dark:text-rose-200">
             <span>{t('dataError')}</span>
@@ -212,13 +213,15 @@ function AppContent() {
             <span className="text-xs text-slate-500 dark:text-slate-400">{t(isTouch ? 'touchHint' : 'mapHint')}</span>
           </div>
           <div className="relative">
-            <WorldMap
-              visited={visited}
-              wishlist={wishlist}
-              colors={colors}
-              selected={picked}
-              onSelect={setPicked}
-            />
+            <Suspense fallback={<div className="w-full" style={{ aspectRatio: '1000 / 520' }} aria-hidden="true" />}>
+              <WorldMap
+                visited={visited}
+                wishlist={wishlist}
+                colors={colors}
+                selected={picked}
+                onSelect={setPicked}
+              />
+            </Suspense>
             {picked && (
               <CountryCard
                 cca2={picked}
@@ -267,6 +270,8 @@ function AppContent() {
       </main>
 
       <Suspense fallback={null}>
+        {/* Modals build their own stats from the store; remount them when the data becomes ready. */}
+        <Fragment key={dataReady ? 'ready' : 'boot'}>
         {modal === 'stats' && <StatsPanel onClose={() => setModal(null)} />}
         {modal === 'colors' && <ColorConfig onClose={() => setModal(null)} />}
         {modal === 'share' && <ShareModal onClose={() => setModal(null)} />}
@@ -274,6 +279,7 @@ function AppContent() {
         {selectedCountry && (
           <CountryDetail cca2={selectedCountry} onClose={() => setSelectedCountry(null)} />
         )}
+        </Fragment>
       </Suspense>
 
       {confirmReset && (
@@ -300,6 +306,12 @@ function AppContent() {
       )}
 
       <div className="fixed inset-x-0 bottom-4 z-[60] flex flex-col items-center gap-2 px-4">
+        {/* A floating pill, not a banner above the map: removing a banner pushed the page up (layout shift). */}
+        {dataStatus === 'loading' && (
+          <div role="status" className="rounded-full bg-slate-900 px-4 py-2 text-sm text-white shadow-lg ring-1 ring-slate-700">
+            {t('loadingData')}
+          </div>
+        )}
         {notice && (
           <div role="status" className="rounded-full bg-slate-900 px-4 py-2 text-sm text-white shadow-lg ring-1 ring-slate-700">
             {notice}

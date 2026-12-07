@@ -1,0 +1,11 @@
+# ¿Qué conozco?
+
+> Mapa de viajes interactivo y gratuito: marca los países, regiones y ciudades que has visitado sobre un mapa del mundo y descubre qué porcentaje del mundo conoces. Funciona sin cuenta; los datos se guardan solo en el navegador del usuario.
+
+La app está disponible en español e inglés y se puede instalar como PWA. Permite exportar e importar los datos como JSON y compartir una tarjeta con las estadísticas.
+
+## Páginas
+
+- [App](https://queconozco.com/): mapa interactivo, lista de países y estadísticas.
+- [Privacidad y licencias](https://queconozco.com/legal.html): política de privacidad y atribución de los datos geográficos.
+- [Licencias de terceros](https://queconozco.com/third-party-licenses.txt): avisos de las dependencias de código abierto.

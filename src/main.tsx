@@ -6,6 +6,7 @@ import App from './App.tsx'
 import { I18nProvider } from './lib/i18n'
 import { bootData } from './lib/appStatus'
 import { initFlagFont } from './lib/flagFont'
+import { afterPaint } from './lib/afterPaint'
 
 initFlagFont()
 
@@ -13,7 +14,8 @@ initFlagFont()
 // "prompt" worker waits for every old tab to close, which left returning visitors on a stale build.)
 registerSW({ immediate: true })
 
-void bootData()
+// The dataset is fetched after the first paint so it does not delay it (see afterPaint).
+void afterPaint().then(bootData)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
