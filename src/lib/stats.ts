@@ -1,5 +1,6 @@
-import type { CountryMeta, ContinentAgg } from '../types'
+import type { City, CountryMeta, ContinentAgg } from '../types'
 import { countryCityIds, CONTINENTS, CONTINENT_ORDER, COUNTRIES } from './countries'
+import { CITY_POPULATION } from '../data/population'
 
 export interface CountryStat {
   meta: CountryMeta
@@ -143,6 +144,59 @@ export function mostVisitedCountry(visited: Set<string>): CountryStat | null {
     }
   }
   return best
+}
+
+// Every visited country, most visited first (by cities, then by share of the country).
+export function countryRanking(visited: Set<string>): CountryStat[] {
+  const out: CountryStat[] = []
+  for (const meta of COUNTRIES) {
+    const s = countryStat(meta, visited)
+    if (s.visited > 0) out.push(s)
+  }
+  return out.sort((a, b) => b.visited - a.visited || b.pct - a.pct || a.meta.name.localeCompare(b.meta.name, 'es'))
+}
+
+export function countryPopulation(cca2: string): number {
+  return CITY_POPULATION[cca2] ?? 0
+}
+
+// The least-populated country among the ones visited: the hardest place to have been to.
+export function rarestCountry(visited: Set<string>): CountryStat | null {
+  let best: CountryStat | null = null
+  let bestPop = Infinity
+  for (const meta of COUNTRIES) {
+    const s = countryStat(meta, visited)
+    if (s.visited === 0) continue
+    const pop = countryPopulation(meta.cca2)
+    if (pop < bestPop || (pop === bestPop && best && s.total < best.total)) {
+      best = s
+      bestPop = pop
+    }
+  }
+  return best
+}
+
+export interface PopulationStat {
+  visited: number
+  total: number
+  pct: number
+}
+
+let worldPopulation: number | null = null
+
+// Share of the world's city population living in the cities you have visited. `cities` must hold
+// the localities of every country with a visit (the rest cannot add to the numerator).
+export function populationCoverage(visited: Set<string>, cities: Iterable<City>): PopulationStat {
+  if (worldPopulation === null) {
+    worldPopulation = 0
+    for (const cca2 of Object.keys(CITY_POPULATION)) worldPopulation += CITY_POPULATION[cca2]
+  }
+  let sum = 0
+  for (const c of cities) {
+    if (visited.has(String(c.id))) sum += c.p || 0
+  }
+  const total = worldPopulation
+  return { visited: sum, total, pct: total === 0 ? 0 : (sum / total) * 100 }
 }
 
 export function fmtPct(pct: number, digits = 2): string {

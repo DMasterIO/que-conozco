@@ -3,9 +3,13 @@ import { byCca2, countryCityIds } from './countries'
 import {
   continentStats,
   countryStat,
+  countryPopulation,
+  countryRanking,
   countryWishCount,
   fmtPct,
   mostVisitedCountry,
+  populationCoverage,
+  rarestCountry,
   wishlistStats,
   worldStat,
 } from './stats'
@@ -85,6 +89,53 @@ describe('mostVisitedCountry', () => {
     expect(best).not.toBeNull()
     expect(best!.meta.cca2).toBe('AD')
     expect(best!.visited).toBe(1)
+  })
+})
+
+const frIds = countryCityIds('FR')
+
+describe('countryRanking', () => {
+  it('is empty when nothing is visited', () => {
+    expect(countryRanking(new Set())).toEqual([])
+  })
+
+  it('lists only visited countries, most cities first', () => {
+    const visited = new Set([String(adIds[0]), String(frIds[0]), String(frIds[1])])
+    const ranking = countryRanking(visited)
+    expect(ranking.map((s) => s.meta.cca2)).toEqual(['FR', 'AD'])
+    expect(ranking[0].visited).toBe(2)
+  })
+})
+
+describe('rarestCountry', () => {
+  it('returns null when nothing is visited', () => {
+    expect(rarestCountry(new Set())).toBeNull()
+  })
+
+  it('picks the least populated visited country', () => {
+    expect(countryPopulation('AD')).toBeLessThan(countryPopulation('FR'))
+    const rarest = rarestCountry(new Set([String(adIds[0]), String(frIds[0])]))
+    expect(rarest!.meta.cca2).toBe('AD')
+  })
+})
+
+describe('populationCoverage', () => {
+  const cities = [
+    { id: adIds[0], c: 'AD', n: 'a', lat: 0, lng: 0, p: 1000 },
+    { id: adIds[1], c: 'AD', n: 'b', lat: 0, lng: 0, p: 500 },
+  ]
+
+  it('is zero when nothing is visited', () => {
+    const p = populationCoverage(new Set(), cities)
+    expect(p.visited).toBe(0)
+    expect(p.pct).toBe(0)
+    expect(p.total).toBeGreaterThan(0)
+  })
+
+  it('sums the population of visited cities only', () => {
+    const p = populationCoverage(new Set([String(adIds[0])]), cities)
+    expect(p.visited).toBe(1000)
+    expect(p.pct).toBeCloseTo((1000 / p.total) * 100, 10)
   })
 })
 

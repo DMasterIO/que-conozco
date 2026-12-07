@@ -11,7 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "data": "node scripts/gen-localities.mjs && node scripts/gen-microstates.mjs",
+    "data": "node scripts/gen-localities.mjs && node scripts/gen-microstates.mjs && node scripts/gen-population.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
