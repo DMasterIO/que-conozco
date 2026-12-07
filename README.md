@@ -10,7 +10,7 @@ Dominio: [queconozco.com](https://queconozco.com)
 - **Jerarquía de 3 niveles**: país → región → ciudad. En el detalle, las ciudades se agrupan por región (encabezados) y el nivel hoja es siempre una ciudad: nunca se baja a comuna, barrio o distrito. Puedes marcar el país completo o ciudad por ciudad.
 - **Nombres en español e inglés**: ciudades y regiones se muestran traducidas según el idioma (Múnich/Munich, Londres/London, Pekín/Beijing, Nueva York/New York).
 - **Métricas jerárquicas**: el porcentaje se calcula como `localidades visitadas / total` y se desglosa hacia arriba: país → continente → mundo.
-- **Estadísticas**: resumen mundial, desglose por continente y "país más visitado".
+- **Estadísticas**: resumen mundial, desglose por continente, "país más visitado", "país más raro" (el visitado con menos habitantes), % de población cubierta y ranking completo de países visitados.
 - **Compartir en Instagram**: genera una imagen vertical (1080×1920) en tres diseños (completa, solo mapa, estadísticas) con mapa, métricas y país más visitado; descarga el PNG o comparte directo (Web Share API en móvil).
 - **Configuración de colores del mapa**: visitado, no visitado, hover y borde (afecta solo al mapa, persistido).
 - **Persistencia local**: tus marcas y colores se guardan en `localStorage`; exporta/importa una copia en JSON (validada) desde el menú.
@@ -34,7 +34,8 @@ que-conozco/
 ├── public/
 │   └── favicon.svg
 ├── scripts/
-│   └── gen-localities.mjs   # genera el dataset de ciudades a 3 niveles (GeoNames)
+│   ├── gen-localities.mjs   # genera el dataset de ciudades a 3 niveles (GeoNames)
+│   └── gen-population.mjs   # suma la población de ciudades por país (src/data/population.ts)
 └── src/
     ├── main.tsx              # punto de entrada
     ├── App.tsx               # layout, header, modales y navegación
@@ -69,6 +70,7 @@ que-conozco/
 
 ### Estadísticas (`StatsPanel.tsx` / `lib/stats.ts`)
 - Resumen mundial, desglose por continente con barras de progreso y "país más visitado" (por cantidad de localidades visitadas).
+- Ranking de todos los países visitados, "país más raro" (el visitado con menos habitantes) y % de población cubierta (habitantes de las ciudades visitadas ÷ habitantes de todas las ciudades del dataset). La población total por país vive en `src/data/population.ts`, generado por `scripts/gen-population.mjs`; la de las ciudades visitadas se calcula cargando el detalle de los países con marcas.
 
 ### Compartir (`ShareModal.tsx` / `lib/share.ts`)
 - Renderiza una tarjeta vertical (1080×1920) en un `<canvas>` con el mapa, porcentaje mundial, países/localidades visitadas y país más visitado.

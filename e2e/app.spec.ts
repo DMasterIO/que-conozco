@@ -130,3 +130,22 @@ test('long locality lists render in pages and load more on scroll', async ({ pag
   await page.locator('[role=dialog] div.overflow-y-auto').last().evaluate((el) => el.scrollTo(0, el.scrollHeight))
   await expect.poll(() => rows.count()).toBeGreaterThan(first)
 })
+
+test('stats rank visited countries, pick the rarest and weigh coverage by population', async ({ page }) => {
+  for (const [cca2, name] of [['BR', 'Brasil'], ['UY', 'Uruguay']] as const) {
+    await country(page, cca2).click()
+    await page.getByRole('region', { name }).getByRole('button', { name: 'Marcar todo el país' }).click()
+  }
+  const menu = page.getByRole('button', { name: 'Menú' })
+  if (await menu.isVisible()) await menu.click()
+  await page.getByRole('button', { name: /Estadísticas/ }).first().click()
+  const dialog = page.getByRole('dialog')
+
+  const ranking = dialog.getByRole('region', { name: 'Ranking de países' }).getByRole('listitem')
+  await expect(ranking).toHaveCount(2)
+  await expect(ranking.first()).toContainText('Brasil')
+  await expect(dialog.getByTitle('El país con menos habitantes entre los que visitaste.')).toContainText('Uruguay')
+  const population = dialog.getByTitle(/Suma de habitantes/)
+  await expect(population).not.toContainText('…')
+  await expect(population).toContainText('%')
+})

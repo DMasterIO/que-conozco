@@ -30,10 +30,10 @@ Lista de ideas y trabajo futuro de **¿Qué conozco?** (queconozco.com). Sirve c
 - [ ] Primer país visitado — esfuerzo `bajo`, backend `no`
 
 ### Estadísticas
-- [ ] Ranking completo de países visitados (barras) — esfuerzo `medio`, backend `no`
-- [ ] % de cobertura por población — esfuerzo `bajo`, backend `no`
+- [x] Ranking completo de países visitados (barras) — esfuerzo `medio`, backend `no`
+- [x] % de cobertura por población — esfuerzo `bajo`, backend `no`
 - [ ] % de cobertura por área — esfuerzo `medio`, backend `no`
-- [ ] País más raro (menos marcado / menos localidades) — esfuerzo `bajo`, backend `no`
+- [x] País más raro (el visitado con menos habitantes) — esfuerzo `bajo`, backend `no`
 - [ ] Metas por continente ("te falta 1 país en Sudamérica") — esfuerzo `medio`, backend `no`
 
 ### Social / cuenta
@@ -52,7 +52,7 @@ Lista de ideas y trabajo futuro de **¿Qué conozco?** (queconozco.com). Sirve c
 - [x] Sacar a la vista exportar/importar — esfuerzo `bajo`, backend `no`
 
 ### Ingeniería / rendimiento
-- [ ] Virtualización de listas de países — esfuerzo `medio`, backend `no`
+- [ ] Virtualización de listas de países — esfuerzo `medio`, backend `no` (las listas de localidades del detalle ya se muestran por páginas)
 - [ ] Stats en Web Worker — esfuerzo `alto`, backend `no`
 
 ### Mobile / PWA
