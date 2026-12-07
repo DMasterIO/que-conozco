@@ -18,6 +18,8 @@ interface AppState {
   theme: Theme
   // Dataset version the saved ids were last remapped against (see applyMigration).
   migratedWith: string | null
+  // When to next remind the user to export a backup (ms since epoch); null until they have marks.
+  backupDueAt: number | null
   selectedCountry: string | null
   canUndo: boolean
   snapshot: Snapshot | null
@@ -28,6 +30,7 @@ interface AppState {
   setColors: (colors: MapColors) => void
   setTheme: (theme: Theme) => void
   setSelectedCountry: (cca2: string | null) => void
+  setBackupDueAt: (at: number | null) => void
   clearAll: () => void
   importData: (data: { visited: string[]; wishlist?: string[]; colors: MapColors }) => void
   applyMigration: (migration: MigrationMap, version: string) => void
@@ -53,6 +56,7 @@ export const useStore = create<AppState>()(
         colors: DEFAULT_COLORS,
         theme: 'system',
         migratedWith: null,
+        backupDueAt: null,
         selectedCountry: null,
         canUndo: false,
         snapshot: null,
@@ -125,6 +129,7 @@ export const useStore = create<AppState>()(
         setColors: (colors) => set({ colors }),
         setTheme: (theme) => set({ theme }),
         setSelectedCountry: (cca2) => set({ selectedCountry: cca2 }),
+        setBackupDueAt: (at) => set({ backupDueAt: at }),
         clearAll: () => {
           remember()
           set({ visited: [], wishlist: [], canUndo: true })
@@ -177,6 +182,7 @@ export const useStore = create<AppState>()(
         colors: s.colors,
         theme: s.theme,
         migratedWith: s.migratedWith,
+        backupDueAt: s.backupDueAt,
       }),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<AppState>

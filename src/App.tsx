@@ -10,6 +10,7 @@ import { applyTheme } from './lib/theme'
 import { parseBackup, serializeBackup } from './lib/backup'
 import { bootData, useAppStatus } from './lib/appStatus'
 import { afterPaint } from './lib/afterPaint'
+import { AFTER_EXPORT_DAYS, FIRST_REMINDER_DAYS, SNOOZE_DAYS, daysFrom, isBackupDue, requestPersistentStorage } from './lib/protect'
 import type { MessageKey } from './lib/translations'
 import type { Theme } from './types'
 
@@ -38,6 +39,8 @@ export default function App() {
   const setTheme = useStore((s) => s.setTheme)
   const canUndo = useStore((s) => s.canUndo)
   const undo = useStore((s) => s.undo)
+  const backupDueAt = useStore((s) => s.backupDueAt)
+  const setBackupDueAt = useStore((s) => s.setBackupDueAt)
   const { t, lang, setLang } = useI18n()
   const dataStatus = useAppStatus((s) => s.data)
 
@@ -79,6 +82,20 @@ export default function App() {
   const countriesWithCities = COUNTRIES.filter((c) => countryCityIds(c.cca2).length > 0).length
   const visitedContinents = continents.filter((c) => c.visited > 0).length
   const isEmpty = visitedArr.length === 0 && wishArr.length === 0
+  const [openedAt] = useState(() => Date.now())
+  const backupDue = isBackupDue(!isEmpty, backupDueAt, openedAt)
+
+  // Once there are marks worth keeping: ask the browser not to evict them, and schedule the first
+  // reminder to export a copy.
+  const askedPersist = useRef(false)
+  useEffect(() => {
+    if (isEmpty) return
+    if (!askedPersist.current) {
+      askedPersist.current = true
+      void requestPersistentStorage()
+    }
+    if (backupDueAt === null) setBackupDueAt(daysFrom(Date.now(), FIRST_REMINDER_DAYS))
+  }, [isEmpty, backupDueAt, setBackupDueAt])
 
   function exportJson() {
     const data = serializeBackup({ visited: visitedArr, wishlist: wishArr, colors })
@@ -88,6 +105,7 @@ export default function App() {
     a.download = `que-conozco-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
     URL.revokeObjectURL(a.href)
+    setBackupDueAt(daysFrom(Date.now(), AFTER_EXPORT_DAYS))
   }
 
   function onImportFile(e: React.ChangeEvent<HTMLInputElement>) {
@@ -204,6 +222,29 @@ export default function App() {
           <section className="mb-6 rounded-2xl border border-teal-100 bg-teal-50/60 p-4 dark:border-teal-900 dark:bg-teal-950/40">
             <div className="font-semibold text-teal-900 dark:text-teal-100">{t('onboardingTitle')}</div>
             <p className="mt-1 text-sm text-teal-800/80 dark:text-teal-200/80">{t('onboardingText')}</p>
+          </section>
+        )}
+
+        {backupDue && (
+          <section
+            aria-label={t('dataMenu')}
+            className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100"
+          >
+            <p className="min-w-0 flex-1 basis-64">💾 {t('backupReminder')}</p>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setBackupDueAt(daysFrom(Date.now(), SNOOZE_DAYS))}
+                className="rounded-lg px-3 py-1.5 font-medium text-amber-900 hover:bg-amber-100 pointer-coarse:min-h-11 dark:text-amber-100 dark:hover:bg-amber-900"
+              >
+                {t('backupLater')}
+              </button>
+              <button
+                onClick={exportJson}
+                className="rounded-lg bg-teal-700 px-3 py-1.5 font-medium text-white hover:bg-teal-800 pointer-coarse:min-h-11"
+              >
+                ⬇ {t('backupNow')}
+              </button>
+            </div>
           </section>
         )}
 
